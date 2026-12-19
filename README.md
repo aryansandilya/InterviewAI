@@ -164,3 +164,9 @@ The API Dockerfile is alongside its server in `server/Dockerfile`. The root Dock
 ## Walkthrough and local checks
 
 The coding guide documents the isolated runner requirement and links to the route tests. See the [code walkthrough](docs/coding-runner.md) and [local verification guide](docs/coding-runner-checks.md).
+
+## Provider configuration by feature
+
+Question generation and speech transcription have separate call paths. The current question-generation module uses Groq through the OpenAI-compatible SDK and reads `GROQ_API_KEY`. The speech endpoint calls the transcription helper through a separate route. A successful question-generation request can be checked independently from a microphone or runner problem.
+
+See the [question-generation helper](lib/ai/gemini.ts), [speech route](app/api/speech/transcribe/route.ts), and [deployment variables](.env.example) when debugging one feature.
