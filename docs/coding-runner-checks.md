@@ -13,3 +13,9 @@ Unavailable execution should return an error. A valid authenticated submission s
 ## References
 
 - [Test fixtures and mocked runner](../tests/code-execution.test.mjs)
+
+## Isolate recording issues during a coding interview
+
+If a session mixes spoken and coding answers, check them independently. The speech route expects an authenticated request with a multipart field named `audio`, then returns text and duration. Try one short, disposable local recording. A missing recording or file above the route's 25 MB cap is rejected before transcription.
+
+Report the result separately from the runner check. The [speech route](../app/api/speech/transcribe/route.ts) and [code execution route](../app/api/code/execute/route.ts) have different inputs and providers.
