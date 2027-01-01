@@ -46,7 +46,6 @@ interface ReportProps {
     recommendations?: string[] | null;
     nextSteps?: string[] | null;
     questionBreakdown?: unknown;
-    emotionSummary?: unknown;
   } | null;
   questionsWithAnswers: Array<{
     id: string;

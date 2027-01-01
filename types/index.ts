@@ -55,15 +55,6 @@ export const SubmitAnswerSchema = z.object({
   codeAnswer: z.string().optional(),
   transcription: z.string().optional(),
   timeTaken: z.number().optional(),
-  emotionSnapshot: z
-    .object({
-      confidence: z.number(),
-      attention: z.number(),
-      eyeContact: z.number(),
-      stress: z.number(),
-      expression: z.string(),
-    })
-    .optional(),
 });
 
 export const CreateUserSchema = z.object({
@@ -78,22 +69,6 @@ export const UploadResumeSchema = z.object({
   fileName: z.string(),
   fileUrl: z.string().url(),
   fileSize: z.number().optional(),
-});
-
-export const EmotionDataSchema = z.object({
-  confidence: z.number().min(0).max(1),
-  attention: z.number().min(0).max(1),
-  eyeContact: z.number().min(0).max(1),
-  stress: z.number().min(0).max(1),
-  expression: z.string(),
-  blinkRate: z.number().optional(),
-  headPose: z
-    .object({
-      x: z.number(),
-      y: z.number(),
-      z: z.number(),
-    })
-    .optional(),
 });
 
 export const CodeExecutionSchema = z.object({
@@ -123,7 +98,6 @@ export type UpdateInterviewInput = z.infer<typeof UpdateInterviewSchema>;
 export type SubmitAnswerInput = z.infer<typeof SubmitAnswerSchema>;
 export type CreateUserInput = z.infer<typeof CreateUserSchema>;
 export type UploadResumeInput = z.infer<typeof UploadResumeSchema>;
-export type EmotionData = z.infer<typeof EmotionDataSchema>;
 export type CodeExecutionInput = z.infer<typeof CodeExecutionSchema>;
 
 // ============ UI Types ============
@@ -157,15 +131,6 @@ export interface InterviewWithDetails {
     questions: number;
     answers: number;
   };
-}
-
-export interface EmotionMetrics {
-  confidence: number;
-  attention: number;
-  eyeContact: number;
-  stress: number;
-  expression: string;
-  timestamp: number;
 }
 
 export interface DashboardStats {

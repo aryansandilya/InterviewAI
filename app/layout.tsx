@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | InterviewAI",
   },
   description:
-    "Practice technical and behavioral interviews with AI. Get real-time feedback, emotion analysis, and personalized improvement plans.",
+    "Practice technical and behavioral interviews with AI. Get scored answers, detailed reports, and personalized improvement plans.",
   keywords: [
     "mock interview",
     "AI interview",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     title: "InterviewAI — AI Mock Interview Platform",
-    description: "Practice interviews with AI. Get real-time feedback.",
+    description: "Practice interviews with AI and get scored feedback.",
     siteName: "InterviewAI",
   },
   robots: {

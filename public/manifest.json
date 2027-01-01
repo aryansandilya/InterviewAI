@@ -1,7 +1,7 @@
 {
   "name": "InterviewAI - AI-Powered Mock Interview Platform",
   "short_name": "InterviewAI",
-  "description": "Prepare for your dream job with AI-powered mock interviews, real-time feedback, and emotion analysis",
+  "description": "Prepare for your dream job with AI-powered mock interviews, scored answers, and detailed reports",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f0f1a",

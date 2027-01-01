@@ -13,7 +13,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmotionOverlay } from "@/components/emotion/emotion-overlay";
 import { CodeEditor } from "@/components/coding/code-editor";
 import { AIInterviewer } from "@/components/interviews/ai-interviewer";
 import { AnswerTimer } from "@/components/interviews/answer-timer";
@@ -470,7 +469,6 @@ export function InterviewRoom({ interview, questions }: { interview: Interview; 
                   </div>
                 </div>
               )}
-              {cameraOn && <EmotionOverlay videoRef={videoRef} interviewId={interview.id} />}
             </div>
             <div className="p-4 border-t border-border flex items-center justify-center gap-4">
               <Button variant={micOn ? "secondary" : "outline"} size="icon" className="h-10 w-10"

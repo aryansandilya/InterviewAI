@@ -11,13 +11,13 @@
 
 ## What it does
 
-InterviewAI simulates real job interviews end-to-end. You answer questions by voice, the AI transcribes and scores your responses, tracks your emotion and confidence through the camera, and produces a detailed report when the session ends.
+InterviewAI simulates real job interviews end-to-end. You answer questions by voice, the AI transcribes and scores your responses, and produces a detailed report when the session ends.
 
 **Core capabilities:**
 
-- **AI question generation** — Gemini 2.5 & GPT-4o generate role-specific questions based on your target job and difficulty
-- **Voice answers** — speak your answers; OpenAI Whisper transcribes them in real time
-- **Emotion & attention tracking** — confidence, eye contact, and focus scored per question
+- **AI question generation** — Llama 3.3 70B on Groq generates role-specific questions based on your target job and difficulty
+- **Voice answers** — speak your answers; OpenAI Whisper transcribes each recording
+- **Session checks** — with the camera on, frame comparison warns when the view is blocked or you move away; leaving the tab ends the session. This is a simple heuristic, not face recognition, and it does not affect scores
 - **Live coding round** — Monaco Editor with multi-language support and Judge0 code execution
 - **Resume-based interviews** — upload a PDF and questions are tailored to your experience
 - **Performance reports** — per-question scores, radar chart, strengths/weaknesses, and an improvement plan
@@ -34,7 +34,7 @@ InterviewAI simulates real job interviews end-to-end. You answer questions by vo
 | Styling | Tailwind CSS, shadcn/ui, Radix UI |
 | Auth | Clerk |
 | Database | PostgreSQL (Neon) + Drizzle ORM |
-| AI | Google Gemini 2.5, OpenAI GPT-4o, Whisper |
+| AI | Llama 3.3 70B (Groq), OpenAI Whisper |
 | Code execution | Judge0 API, Monaco Editor |
 | Deployment | Vercel |
 
@@ -42,10 +42,10 @@ InterviewAI simulates real job interviews end-to-end. You answer questions by vo
 
 ## Getting started
 
-**Prerequisites:** Node.js 18+, a Neon (or any PostgreSQL) database, and API keys for Clerk, Google Gemini, and OpenAI.
+**Prerequisites:** Node.js 18+, a Neon (or any PostgreSQL) database, and API keys for Clerk, Groq, and OpenAI.
 
 ```bash
-git clone https://github.com/aryan45sandilya/InterviewAI.git
+git clone https://github.com/aryansandilya/InterviewAI.git
 cd InterviewAI
 npm install
 cp .env.example .env.local   # fill in your keys
@@ -73,7 +73,7 @@ NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
 
 # AI
-GOOGLE_GENERATIVE_AI_API_KEY=...
+GROQ_API_KEY=...
 OPENAI_API_KEY=sk-...
 
 # Code execution (required for the Run button)
@@ -100,7 +100,6 @@ app/
 │   ├── interviews/
 │   ├── answers/
 │   ├── speech/
-│   ├── emotion/
 │   ├── code/
 │   └── webhooks/
 └── page.tsx                 # Landing page
@@ -113,7 +112,7 @@ components/
 └── reports/                 # Report view
 
 lib/
-├── ai/                      # Gemini + OpenAI clients
+├── ai/                      # Groq + OpenAI clients
 ├── db/                      # Drizzle schema & queries
 └── utils.ts
 ```
@@ -128,7 +127,7 @@ npm run db:generate   # generate migration files
 npm run db:studio     # open Drizzle Studio GUI
 ```
 
-**Tables:** `users`, `interviews`, `questions`, `answers`, `emotion_records`, `resumes`, `interview_reports`
+**Tables:** `users`, `interviews`, `questions`, `answers`, `resumes`, `interview_reports`
 
 ---
 
@@ -147,6 +146,7 @@ npm run dev           # development server
 npm run build         # production build
 npm run start         # production server
 npm run lint          # ESLint
+npm test              # Node test runner
 npm run db:push       # push schema
 npm run db:studio     # Drizzle Studio
 ```
@@ -155,7 +155,7 @@ npm run db:studio     # Drizzle Studio
 
 ## Author
 
-**Aryan Sandilya** — [github.com/aryan45sandilya](https://github.com/aryan45sandilya)
+**Aryan Sandilya** — [github.com/aryansandilya](https://github.com/aryansandilya)
 
 ## File organization
 

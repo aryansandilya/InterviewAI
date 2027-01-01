@@ -6,7 +6,6 @@ import {
   questions,
   answers,
   interviewReports,
-  emotionRecords,
 } from "@/lib/db/schema";
 import { and, eq } from "drizzle-orm";
 import { generateInterviewReport } from "@/lib/ai/gemini";
@@ -17,16 +16,13 @@ async function generateAndSaveReport(
   interview: { role: string; experience: string; interviewType: string }
 ) {
   try {
-    const [interviewQuestions, interviewAnswers, emotionData] = await Promise.all([
+    const [interviewQuestions, interviewAnswers] = await Promise.all([
       db.query.questions.findMany({
         where: eq(questions.interviewId, id),
         orderBy: (q, { asc }) => [asc(q.orderIndex)],
       }),
       db.query.answers.findMany({
         where: and(eq(answers.interviewId, id), eq(answers.userId, userId)),
-      }),
-      db.query.emotionRecords.findMany({
-        where: and(eq(emotionRecords.interviewId, id), eq(emotionRecords.userId, userId)),
       }),
     ]);
 
@@ -46,20 +42,6 @@ async function generateAndSaveReport(
         questionType: q.questionType,
       };
     });
-
-    const emotionSummary =
-      emotionData.length > 0
-        ? {
-            averageConfidence:
-              emotionData.reduce((s, r) => s + (r.confidence ?? 0), 0) / emotionData.length,
-            averageAttention:
-              emotionData.reduce((s, r) => s + (r.attention ?? 0), 0) / emotionData.length,
-            averageEyeContact:
-              emotionData.reduce((s, r) => s + (r.eyeContact ?? 0), 0) / emotionData.length,
-            averageStress:
-              emotionData.reduce((s, r) => s + (r.stress ?? 0), 0) / emotionData.length,
-          }
-        : undefined;
 
     const answeredQs = questionsAndAnswers.filter((q) => q.answer !== "No answer provided");
     const unanswered = questionsAndAnswers.length - answeredQs.length;
@@ -96,7 +78,6 @@ async function generateAndSaveReport(
           experience: interview.experience,
           interviewType: interview.interviewType,
           questionsAndAnswers,
-          emotionSummary,
         });
       } catch (err) {
         console.error("Report generation error:", err);
@@ -135,7 +116,6 @@ async function generateAndSaveReport(
         detailedFeedback: report.detailedFeedback,
         recommendations: report.recommendations,
         nextSteps: report.nextSteps,
-        emotionSummary,
       })
       .onConflictDoUpdate({
         target: interviewReports.interviewId,
@@ -151,7 +131,6 @@ async function generateAndSaveReport(
           detailedFeedback: report.detailedFeedback,
           recommendations: report.recommendations,
           nextSteps: report.nextSteps,
-          emotionSummary,
         },
       });
 

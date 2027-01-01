@@ -64,13 +64,13 @@ export default function SignInPage() {
             <span className="text-primary">Perform better.</span>
           </h2>
           <p className="text-muted-foreground text-sm leading-relaxed mb-10 max-w-xs">
-            AI mock interviews with voice analysis, emotion tracking,
+            AI mock interviews with voice answers, live coding
             and detailed performance reports — all tailored to your target role.
           </p>
 
           <div className="space-y-4">
             {[
-              { icon: Mic, label: "Voice answers with real-time transcription" },
+              { icon: Mic, label: "Voice answers transcribed to text" },
               { icon: BarChart3, label: "Detailed per-question performance scores" },
               { icon: Code2, label: "Live coding rounds with Monaco editor" },
             ].map(({ icon: Icon, label }) => (
@@ -84,13 +84,7 @@ export default function SignInPage() {
           </div>
         </div>
 
-        {/* Bottom quote */}
-        <div className="border-l-2 border-primary/40 pl-4">
-          <p className="text-sm text-muted-foreground leading-relaxed italic">
-            "The AI-generated questions were surprisingly relevant. Got my offer after 2 weeks of practice."
-          </p>
-          <p className="text-xs text-muted-foreground/60 mt-2 font-medium">Marcus J. — Full-Stack Dev @ Stripe</p>
-        </div>
+        <p className="text-xs text-muted-foreground">Built by Aryan Sandilya as a student project.</p>
       </div>
 
       {/* Right panel — auth form */}

@@ -74,7 +74,6 @@ export const interviews = pgTable("interviews", {
   strengths: text("strengths").array(),
   weaknesses: text("weaknesses").array(),
   improvements: text("improvements").array(),
-  emotionData: jsonb("emotion_data"), // aggregated emotion analysis
   startedAt: timestamp("started_at"),
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -119,29 +118,9 @@ export const answers = pgTable("answers", {
   strengths: text("strengths").array(),
   improvements: text("improvements").array(),
   timeTaken: integer("time_taken"), // in seconds
-  emotionSnapshot: jsonb("emotion_snapshot"), // emotion at time of answer
   codeExecutionResult: jsonb("code_execution_result"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-// Emotion Analysis Records
-export const emotionRecords = pgTable("emotion_records", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  interviewId: uuid("interview_id")
-    .notNull()
-    .references(() => interviews.id, { onDelete: "cascade" }),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  timestamp: timestamp("timestamp").defaultNow().notNull(),
-  confidence: real("confidence"), // 0-1
-  attention: real("attention"), // 0-1
-  eyeContact: real("eye_contact"), // 0-1
-  stress: real("stress"), // 0-1
-  expression: text("expression"), // "neutral", "happy", "anxious", etc.
-  blinkRate: real("blink_rate"),
-  headPose: jsonb("head_pose"), // x, y, z rotation
 });
 
 // Resumes table
@@ -178,7 +157,6 @@ export const interviewReports = pgTable("interview_reports", {
   weaknesses: text("weaknesses").array(),
   improvements: text("improvements").array(),
   detailedFeedback: text("detailed_feedback"),
-  emotionSummary: jsonb("emotion_summary"),
   questionBreakdown: jsonb("question_breakdown"),
   recommendations: text("recommendations").array(),
   nextSteps: text("next_steps").array(),
@@ -189,7 +167,6 @@ export const interviewReports = pgTable("interview_reports", {
 export const usersRelations = relations(users, ({ many }) => ({
   interviews: many(interviews),
   answers: many(answers),
-  emotionRecords: many(emotionRecords),
   resumes: many(resumes),
   interviewReports: many(interviewReports),
 }));
@@ -201,7 +178,6 @@ export const interviewsRelations = relations(interviews, ({ one, many }) => ({
   }),
   questions: many(questions),
   answers: many(answers),
-  emotionRecords: many(emotionRecords),
   report: one(interviewReports, {
     fields: [interviews.id],
     references: [interviewReports.interviewId],
@@ -227,17 +203,6 @@ export const answersRelations = relations(answers, ({ one }) => ({
   }),
   user: one(users, {
     fields: [answers.userId],
-    references: [users.id],
-  }),
-}));
-
-export const emotionRecordsRelations = relations(emotionRecords, ({ one }) => ({
-  interview: one(interviews, {
-    fields: [emotionRecords.interviewId],
-    references: [interviews.id],
-  }),
-  user: one(users, {
-    fields: [emotionRecords.userId],
     references: [users.id],
   }),
 }));
@@ -272,8 +237,6 @@ export type Question = typeof questions.$inferSelect;
 export type NewQuestion = typeof questions.$inferInsert;
 export type Answer = typeof answers.$inferSelect;
 export type NewAnswer = typeof answers.$inferInsert;
-export type EmotionRecord = typeof emotionRecords.$inferSelect;
-export type NewEmotionRecord = typeof emotionRecords.$inferInsert;
 export type Resume = typeof resumes.$inferSelect;
 export type NewResume = typeof resumes.$inferInsert;
 export type InterviewReport = typeof interviewReports.$inferSelect;

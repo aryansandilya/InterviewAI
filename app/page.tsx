@@ -62,7 +62,7 @@ export default async function LandingPage() {
               </h1>
 
               <p className="text-lg text-muted-foreground leading-relaxed mb-10 max-w-md">
-                Realistic AI mock interviews with voice answers, emotion analysis,
+                Realistic AI mock interviews with voice answers, live coding
                 and detailed performance reports — all tailored to your target role.
               </p>
 
@@ -177,28 +177,9 @@ export default async function LandingPage() {
 
               {/* Caption */}
               <p className="text-xs text-muted-foreground text-center mt-3">
-                Real-time AI scoring during your answer
+                Example session. Scores shown are illustrative.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stats bar ── */}
-      <section className="border-y border-border py-10">
-        <div className="container">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { value: "10K+", label: "Interviews completed" },
-              { value: "95%", label: "User satisfaction" },
-              { value: "3×", label: "Faster preparation" },
-              { value: "500+", label: "Companies covered" },
-            ].map((s) => (
-              <div key={s.label} className="text-center">
-                <p className="text-3xl font-extrabold tabular-nums tracking-tight text-foreground">{s.value}</p>
-                <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -219,19 +200,19 @@ export default async function LandingPage() {
                 icon: Brain,
                 number: "01",
                 title: "AI-generated questions",
-                desc: "Tailored to your role, experience level, and tech stack using GPT-4o and Gemini 2.5.",
+                desc: "Tailored to your role, experience level, and tech stack using Llama 3.3 70B on Groq.",
               },
               {
                 icon: Mic,
                 number: "02",
                 title: "Voice answers",
-                desc: "Speak naturally. OpenAI Whisper transcribes your answers in real time with high accuracy.",
+                desc: "Speak naturally. OpenAI Whisper turns each recorded answer into text.",
               },
               {
                 icon: Video,
                 number: "03",
-                title: "Emotion analysis",
-                desc: "Webcam-based confidence tracking using MediaPipe — see your eye contact and attention scores.",
+                title: "Session checks",
+                desc: "With the camera on, the browser compares frames and warns you if the view is blocked or you move away. Leaving the tab ends the session.",
               },
               {
                 icon: Code2,
@@ -294,12 +275,12 @@ export default async function LandingPage() {
               {
                 step: "02",
                 title: "Practice with the AI interviewer",
-                desc: "Answer questions via voice or text. The AI adapts follow-up questions based on your responses. Optional webcam analysis tracks confidence and eye contact.",
+                desc: "Answer questions via voice or text. Each answer is scored after you submit it. An optional camera check warns you if you leave the frame.",
               },
               {
                 step: "03",
                 title: "Review your performance report",
-                desc: "Get a detailed breakdown: scores per question, strengths, weaknesses, and a specific improvement plan — ready in under a minute.",
+                desc: "Get a detailed breakdown: scores per question, strengths, weaknesses, and a specific improvement plan.",
               },
             ].map((item, i) => (
               <div key={item.step} className="flex gap-8 py-8 border-b border-border last:border-0">
@@ -349,7 +330,7 @@ export default async function LandingPage() {
             <span className="font-bold text-sm">InterviewAI</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            © 2025 InterviewAI. Built by Aryan Sandilya.
+            © 2026 InterviewAI. Built by Aryan Sandilya.
           </p>
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <Link href="/sign-in" className="hover:text-foreground transition-colors">Sign in</Link>

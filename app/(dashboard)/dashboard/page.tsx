@@ -158,7 +158,7 @@ export default async function DashboardPage() {
         <ul className="divide-y divide-border">
           {[
             "Upload your resume for experience-based, tailored questions",
-            "Enable your webcam for confidence and eye contact analysis",
+            "Turn on your webcam to practice staying in frame",
             "Practice coding rounds with the built-in Monaco editor",
             "Review detailed reports to identify patterns in weak areas",
           ].map((tip) => (

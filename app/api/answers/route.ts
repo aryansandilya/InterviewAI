@@ -16,7 +16,6 @@ async function evaluateAndSave(
     codeAnswer?: string;
     transcription?: string;
     timeTaken?: number;
-    emotionSnapshot?: unknown;
   },
   userId: string,
   question: { questionText: string; questionType: string; expectedAnswer?: string | null },

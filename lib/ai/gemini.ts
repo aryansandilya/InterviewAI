@@ -163,23 +163,17 @@ export async function generateInterviewReport(params: {
   experience: string;
   interviewType: string;
   questionsAndAnswers: Array<{ question: string; answer: string; score: number; questionType: string }>;
-  emotionSummary?: { averageConfidence: number; averageAttention: number; averageEyeContact: number; averageStress: number };
 }): Promise<InterviewReport> {
-  const { role, experience, interviewType, questionsAndAnswers, emotionSummary } = params;
+  const { role, experience, interviewType, questionsAndAnswers } = params;
 
   const qaText = questionsAndAnswers
     .slice(0, 8) // limit to avoid token overflow
     .map((qa, i) => `Q${i + 1}(${qa.questionType}): ${qa.question}\nAnswer: ${qa.answer}\nScore: ${qa.score}/100`)
     .join("\n\n");
 
-  const emotionCtx = emotionSummary
-    ? `Emotion: Confidence ${Math.round(emotionSummary.averageConfidence * 100)}%, Attention ${Math.round(emotionSummary.averageAttention * 100)}%`
-    : "";
-
   const prompt = `Generate an interview performance report as a JSON object.
 
 Role: ${role} | Experience: ${experience} | Type: ${interviewType}
-${emotionCtx}
 
 Q&A:
 ${qaText}

@@ -50,10 +50,6 @@ export function setupSocketHandlers(io: Server) {
       socket.to(roomId).emit("question-change", { questionIndex });
     });
 
-    socket.on("emotion-update", ({ roomId, data }: { roomId: string; data: unknown }) => {
-      socket.to(roomId).emit("emotion-update", data);
-    });
-
     socket.on("interview-complete", ({ roomId }: { roomId: string }) => {
       io.to(roomId).emit("interview-complete");
     });

@@ -95,20 +95,16 @@ export default function SignUpPage() {
             <div className="rounded-lg border border-border bg-background/50 p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="h-4 w-4 text-primary" />
-                <span className="text-xs font-bold">Private & secure</span>
+                <span className="text-xs font-bold">How your data is used</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Your sessions and answers are never shared.
+                Answers go to Groq for scoring and recordings to OpenAI for transcription.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom stat */}
-        <div className="flex items-baseline gap-3 border-t border-border pt-6">
-          <span className="text-3xl font-black tabular-nums text-primary">2,400+</span>
-          <span className="text-sm text-muted-foreground">mock interviews completed this month</span>
-        </div>
+        <p className="text-xs text-muted-foreground">Built by Aryan Sandilya as a student project.</p>
       </div>
 
       {/* Right panel — auth form */}
