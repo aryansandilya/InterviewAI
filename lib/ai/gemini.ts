@@ -3,6 +3,7 @@
  * Groq is free, fast, and OpenAI-SDK compatible.
  */
 import OpenAI from "openai";
+import { readScore, type Score } from "../scoring";
 
 // Groq uses OpenAI-compatible SDK
 const groq = new OpenAI({
@@ -62,11 +63,11 @@ export interface AIEvaluation {
 }
 
 export interface InterviewReport {
-  overallScore: number;
-  technicalScore: number;
-  communicationScore: number;
-  confidenceScore: number;
-  problemSolvingScore: number;
+  overallScore: Score;
+  technicalScore: Score;
+  communicationScore: Score;
+  confidenceScore: Score;
+  problemSolvingScore: Score;
   strengths: string[];
   weaknesses: string[];
   improvements: string[];
@@ -154,7 +155,15 @@ Return ONLY this raw JSON:
   "improvements": ["Add more detail on edge cases", "Mention performance implications"]
 }`;
 
-  return generateJSON<AIEvaluation>(prompt);
+  const result = await generateJSON<Partial<AIEvaluation>>(prompt);
+  const score = readScore(result.score);
+  if (score === null) throw new Error("The reply has no score from 0 to 100");
+  return {
+    score,
+    feedback: typeof result.feedback === "string" ? result.feedback : "",
+    strengths: Array.isArray(result.strengths) ? result.strengths : [],
+    improvements: Array.isArray(result.improvements) ? result.improvements : [],
+  };
 }
 
 // ─── Generate interview report ────────────────────────────────────────────────
@@ -162,13 +171,13 @@ export async function generateInterviewReport(params: {
   role: string;
   experience: string;
   interviewType: string;
-  questionsAndAnswers: Array<{ question: string; answer: string; score: number; questionType: string }>;
+  questionsAndAnswers: Array<{ question: string; answer: string; score: Score; questionType: string }>;
 }): Promise<InterviewReport> {
   const { role, experience, interviewType, questionsAndAnswers } = params;
 
   const qaText = questionsAndAnswers
     .slice(0, 8) // limit to avoid token overflow
-    .map((qa, i) => `Q${i + 1}(${qa.questionType}): ${qa.question}\nAnswer: ${qa.answer}\nScore: ${qa.score}/100`)
+    .map((qa, i) => `Q${i + 1}(${qa.questionType}): ${qa.question}\nAnswer: ${qa.answer}\nScore: ${qa.score === null ? "not scored" : `${qa.score}/100`}`)
     .join("\n\n");
 
   const prompt = `Generate an interview performance report as a JSON object.
@@ -193,7 +202,15 @@ Return ONLY this raw JSON:
   "nextSteps": ["Study 1 system design topic per week", "Do 3 LeetCode problems daily", "Record yourself answering questions"]
 }`;
 
-  return generateJSON<InterviewReport>(prompt);
+  const report = await generateJSON<InterviewReport>(prompt);
+  if (readScore(report.overallScore) === null) throw new Error("The report has no overall score from 0 to 100");
+  return {
+    ...report,
+    technicalScore: readScore(report.technicalScore),
+    communicationScore: readScore(report.communicationScore),
+    confidenceScore: readScore(report.confidenceScore),
+    problemSolvingScore: readScore(report.problemSolvingScore),
+  };
 }
 
 // ─── Resume-based questions ───────────────────────────────────────────────────

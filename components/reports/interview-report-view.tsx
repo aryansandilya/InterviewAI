@@ -65,9 +65,10 @@ interface ReportProps {
 }
 
 export function InterviewReportView({ interview, report, questionsWithAnswers }: ReportProps) {
-  const overallScore = report?.overallScore ?? 0;
+  const overallScore = report?.overallScore ?? null;
 
-  const getScoreLabel = (score: number) => {
+  const getScoreLabel = (score: number | null) => {
+    if (score === null) return { label: "Not scored", color: "text-muted-foreground" };
     if (score >= 85) return { label: "Excellent", color: "text-green-500" };
     if (score >= 70) return { label: "Good", color: "text-blue-500" };
     if (score >= 55) return { label: "Average", color: "text-yellow-500" };
@@ -77,10 +78,10 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
   const scoreLabel = getScoreLabel(overallScore);
 
   const scoreCategories = [
-    { label: "Technical", value: report?.technicalScore ?? 0, icon: "💻" },
-    { label: "Communication", value: report?.communicationScore ?? 0, icon: "🗣️" },
-    { label: "Confidence", value: report?.confidenceScore ?? 0, icon: "💪" },
-    { label: "Problem Solving", value: report?.problemSolvingScore ?? 0, icon: "🧠" },
+    { label: "Technical", value: report?.technicalScore ?? null, icon: "💻" },
+    { label: "Communication", value: report?.communicationScore ?? null, icon: "🗣️" },
+    { label: "Confidence", value: report?.confidenceScore ?? null, icon: "💪" },
+    { label: "Problem Solving", value: report?.problemSolvingScore ?? null, icon: "🧠" },
   ];
 
   if (!report) {
@@ -136,7 +137,7 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
               <div className="flex h-28 w-28 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 mx-auto mb-3">
                 <Trophy className="h-10 w-10 text-primary" />
               </div>
-              <p className="text-5xl font-extrabold tabular-nums tracking-tight">{Math.round(overallScore)}</p>
+              <p className="text-5xl font-extrabold tabular-nums tracking-tight">{overallScore === null ? "–" : Math.round(overallScore)}</p>
               <p className={cn("font-semibold text-base mt-1", scoreLabel.color)}>{scoreLabel.label}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Overall score</p>
             </div>
@@ -147,11 +148,11 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
                     <span className="text-sm font-bold flex items-center gap-2">
                       <span className="text-xl">{cat.icon}</span> {cat.label}
                     </span>
-                    <span className={cn("text-lg font-black", getScoreColor(cat.value))}>
-                      {Math.round(cat.value)}%
+                    <span className={cn("text-lg font-black", cat.value === null ? "text-muted-foreground" : getScoreColor(cat.value))}>
+                      {cat.value === null ? "Not scored" : `${Math.round(cat.value)}%`}
                     </span>
                   </div>
-                  <Progress
+                  {cat.value !== null && <Progress
                     value={cat.value}
                     className={cn(
                       "h-2",
@@ -159,7 +160,7 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
                         cat.value >= 50 ? "[&>div]:bg-yellow-500" :
                           "[&>div]:bg-red-500"
                     )}
-                  />
+                  />}
                 </div>
               ))}
             </div>
@@ -235,7 +236,9 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
             )}
           </div>
 
-          <ScoreChart categories={scoreCategories} />
+          {scoreCategories.every((cat) => cat.value !== null) && (
+            <ScoreChart categories={scoreCategories.map((cat) => ({ ...cat, value: cat.value! }))} />
+          )}
         </TabsContent>
 
         {/* Questions */}
@@ -254,6 +257,9 @@ export function InterviewReportView({ interview, report, questionsWithAnswers }:
                       </div>
                       <p className="font-medium text-sm">{q.questionText}</p>
                     </div>
+                    {answer && score === null && (
+                      <span className="text-xs text-muted-foreground shrink-0">Not scored</span>
+                    )}
                     {score !== null && (
                       <div className="text-right shrink-0">
                         <span className={cn("text-2xl font-black", getScoreColor(score))}>{Math.round(score)}</span>

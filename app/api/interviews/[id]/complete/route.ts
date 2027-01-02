@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
   interviews,
@@ -8,7 +8,9 @@ import {
   interviewReports,
 } from "@/lib/db/schema";
 import { and, eq } from "drizzle-orm";
-import { generateInterviewReport } from "@/lib/ai/gemini";
+import { generateInterviewReport, type InterviewReport } from "@/lib/ai/gemini";
+import { scoreAnswer } from "@/lib/score-answer";
+import { reportWithoutAI } from "@/lib/scoring";
 
 async function generateAndSaveReport(
   id: string,
@@ -26,31 +28,23 @@ async function generateAndSaveReport(
       }),
     ]);
 
-    const questionsAndAnswers = interviewQuestions.map((q) => {
-      const ans = interviewAnswers.find((a) => a.questionId === q.id);
-      const hasAnswer = !!(
-        ans?.answerText?.trim() ||
-        ans?.transcription?.trim() ||
-        ans?.codeAnswer?.trim()
-      );
-      return {
-        question: q.questionText,
-        answer: hasAnswer
-          ? (ans?.answerText ?? ans?.transcription ?? ans?.codeAnswer ?? "")
-          : "No answer provided",
-        score: hasAnswer ? (ans?.score ?? 50) : 0,
-        questionType: q.questionType,
-      };
-    });
+    const questionsAndAnswers = await Promise.all(
+      interviewQuestions.map(async (q) => {
+        const ans = interviewAnswers.find((a) => a.questionId === q.id);
+        const text = (ans?.answerText || ans?.transcription || ans?.codeAnswer || "").trim();
+        return {
+          question: q.questionText,
+          answered: text.length > 0,
+          answer: text || "No answer provided",
+          // The last answer may still be unscored, or the AI may have failed the first time.
+          score: !ans || !text ? 0 : (ans.score ?? (await scoreAnswer(ans, q, interview))),
+          questionType: q.questionType,
+        };
+      })
+    );
 
-    const answeredQs = questionsAndAnswers.filter((q) => q.answer !== "No answer provided");
-    const unanswered = questionsAndAnswers.length - answeredQs.length;
-    const avgScore =
-      answeredQs.length > 0
-        ? Math.round(answeredQs.reduce((s, q) => s + q.score, 0) / answeredQs.length)
-        : 0;
-
-    let report;
+    const answeredQs = questionsAndAnswers.filter((q) => q.answered);
+    let report: InterviewReport;
 
     if (answeredQs.length === 0) {
       // Instant report — no AI needed
@@ -60,16 +54,12 @@ async function generateAndSaveReport(
         communicationScore: 0,
         confidenceScore: 0,
         problemSolvingScore: 0,
-        strengths: [] as string[],
-        weaknesses: ["No questions were answered", "Interview ended prematurely"],
-        improvements: [
-          "Complete the full interview",
-          "Attempt every question",
-          "Maintain face position in camera",
-        ],
-        detailedFeedback: `The interview ended before any questions were answered (${unanswered} unanswered). Please complete a full session for an accurate assessment.`,
+        strengths: [],
+        weaknesses: ["No questions were answered"],
+        improvements: ["Complete the full interview", "Attempt every question"],
+        detailedFeedback: "The interview ended before any question was answered. Complete a full session to get feedback.",
         recommendations: ["Start a new interview and answer each question"],
-        nextSteps: ["Create a new interview", "Keep face centered in camera"],
+        nextSteps: ["Create a new interview"],
       };
     } else {
       try {
@@ -81,22 +71,7 @@ async function generateAndSaveReport(
         });
       } catch (err) {
         console.error("Report generation error:", err);
-        report = {
-          overallScore: avgScore,
-          technicalScore: avgScore,
-          communicationScore: avgScore,
-          confidenceScore: avgScore,
-          problemSolvingScore: avgScore,
-          strengths: answeredQs.length > 0 ? ["Attempted questions"] : [],
-          weaknesses: [
-            ...(unanswered > 0 ? [`${unanswered} question(s) unanswered`] : []),
-            "Needs improvement",
-          ],
-          improvements: ["Answer all questions", "Explain your thought process clearly"],
-          detailedFeedback: `You answered ${answeredQs.length} of ${questionsAndAnswers.length} questions. Average score: ${avgScore}%.`,
-          recommendations: ["Practice more mock interviews"],
-          nextSteps: ["Attempt all questions next time"],
-        };
+        report = reportWithoutAI(questionsAndAnswers);
       }
     }
 
@@ -174,12 +149,14 @@ export async function POST(
       .set({ status: "completed", completedAt, duration, updatedAt: new Date() })
       .where(eq(interviews.id, id));
 
-    // Generate report in background — don't await
-    generateAndSaveReport(id, userId, {
-      role: interview.role,
-      experience: interview.experience,
-      interviewType: interview.interviewType,
-    });
+    // after() keeps a serverless function alive until the report is saved.
+    after(() =>
+      generateAndSaveReport(id, userId, {
+        role: interview.role,
+        experience: interview.experience,
+        interviewType: interview.interviewType,
+      })
+    );
 
     // Return immediately — frontend navigates to report page
     return NextResponse.json({ success: true, data: { score: null } });
